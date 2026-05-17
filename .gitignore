@@ -1,0 +1,17 @@
+# Ignore build output
+bin/
+obj/
+*.user
+*.suo
+
+# Ignore Rider/VSCode files
+.idea/
+.vs/
+
+# Ignore local settings
+appsettings.json
+appsettings.Development.json
+
+# Ignore deployment files
+*.deploy
+*.pubxml

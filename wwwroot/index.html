@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceHub - Администратор и пользователи</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fb;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            background: white;
+            min-width: 220px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            overflow: hidden;
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+        }
+
+        .dropdown-content.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .dropdown-content a {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover {
+            background: #f3f4f6;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s;
+            color: #4b5563;
+        }
+
+        .nav-btn:hover {
+            background: #f3f4f6;
+            color: #6366f1;
+        }
+
+        .auth-btn {
+            background: #6366f1;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 12px;
+        }
+
+        .auth-btn:hover {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .admin-badge {
+            background: #ef4444;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 40px 32px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+        }
+
+        .polls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+        }
+
+        .poll-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.25s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+        }
+
+        .poll-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+
+        .poll-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .poll-desc {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            margin: 20px 0;
+        }
+
+        .option-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            background: #f9fafb;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #f3f4f6;
+        }
+
+        .option-item:hover {
+            background: #f3f4f6;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #4b5563;
+        }
+
+        .btn-outline:hover {
+            background: #f9fafb;
+            border-color: #6366f1;
+            color: #6366f1;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #f9fafb;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .option-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .option-row input {
+            flex: 1;
+        }
+
+        .results-container {
+            background: #f9fafb;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            margin-bottom: 16px;
+        }
+
+        .result-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            height: 8px;
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            height: 100%;
+            border-radius: 100px;
+            transition: width 0.3s;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .avatar {
+            width: 96px;
+            height: 96px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 44px;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 20px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #6366f1;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .email-card {
+            background: linear-gradient(135deg, #6366f115 0%, #8b5cf615 100%);
+            border-radius: 20px;
+            padding: 24px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .email-link {
+            font-size: 18px;
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: white;
+            padding: 14px 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1000;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .toast.success { border-left: 4px solid #10b981; }
+        .toast.error { border-left: 4px solid #ef4444; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+            background: white;
+            border-radius: 24px;
+        }
+
+        .auth-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .auth-switch a {
+            color: #6366f1;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .user-email {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .flex-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .admin-panel {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            margin-bottom: 20px;
+        }
+
+        .users-list {
+            margin-top: 20px;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">🎧 VoiceHub</div>
+            <div class="nav-buttons">
+                <div class="dropdown" id="mainDropdown">
+                    <button class="menu-btn" id="menuButton">☰ Меню</button>
+                    <div class="dropdown-content" id="dropdownContent">
+                        <a onclick="showPage('create'); closeDropdown()">➕ Создать голосование</a>
+                        <a onclick="showPage('list'); closeDropdown()">📋 Список голосований</a>
+                    </div>
+                </div>
+                <button class="nav-btn" onclick="showPage('profile')">👤 Профиль</button>
+                <button class="nav-btn" onclick="showPage('settings')">⚙️ Настройки</button>
+                <button class="nav-btn" onclick="showPage('support')">❓ Поддержка</button>
+                <button class="nav-btn auth-btn" id="authNavBtn" onclick="showPage('login')">🔐 Войти</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Страница входа/регистрации -->
+        <div id="loginPage" class="page">
+            <div class="page-header">
+                <h2 id="authTitle">🔐 Вход в аккаунт</h2>
+            </div>
+            <div class="card auth-form">
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="loginUsername" placeholder="Введите логин">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="loginPassword" placeholder="Введите пароль">
+                    </div>
+                    <button class="btn-primary" onclick="login()" style="width:100%">Войти</button>
+                    <div class="auth-switch">
+                        Нет аккаунта? <a onclick="showRegisterForm()">Зарегистрироваться</a>
+                    </div>
+                </div>
+                <div id="registerForm" style="display:none">
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="regUsername" placeholder="Придумайте логин">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" placeholder="Ваш email">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="regPassword" placeholder="Придумайте пароль">
+                    </div>
+                    <button class="btn-primary" onclick="register()" style="width:100%">Зарегистрироваться</button>
+                    <div class="auth-switch">
+                        Уже есть аккаунт? <a onclick="showLoginForm()">Войти</a>
+                    </div>
+                </div>
+                <!-- Маленькая кнопка входа для хоста -->
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center;">
+                    <button class="btn-outline btn-small" onclick="showAdminLogin()" style="font-size: 12px;">🔧 Вход для администратора</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Страница входа для администратора -->
+        <div id="adminLoginPage" class="page">
+            <div class="page-header">
+                <h2>👑 Вход для администратора</h2>
+            </div>
+            <div class="card auth-form">
+                <div class="form-group">
+                    <label>Логин администратора</label>
+                    <input type="text" id="adminUsername" placeholder="admin" value="admin">
+                </div>
+                <div class="form-group">
+                    <label>Пароль администратора</label>
+                    <input type="password" id="adminPassword" placeholder="admin123" value="admin123">
+                </div>
+                <button class="btn-primary" onclick="adminLogin()" style="width:100%">Войти как администратор</button>
+                <div class="auth-switch">
+                    <a onclick="showLoginForm()">← Вернуться к обычному входу</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Админ панель -->
+        <div id="adminPanelPage" class="page">
+            <div class="page-header">
+                <h2>👑 Панель администратора</h2>
+            </div>
+            <div class="card admin-panel">
+                <h3 style="margin-bottom: 20px;">📊 Статистика</h3>
+                <div class="stats-grid" style="margin-bottom: 30px;">
+                    <div class="stat-card">
+                        <div class="stat-number" id="adminTotalUsers">0</div>
+                        <div>Всего пользователей</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="adminTotalPolls">0</div>
+                        <div>Всего опросов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="adminTotalVotes">0</div>
+                        <div>Всего голосов</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 20px;">👥 Управление пользователями</h3>
+                <div id="usersList" class="users-list"></div>
+
+                <div style="margin-top: 30px;">
+                    <button class="btn-danger" onclick="adminLogout()" style="width:100%">🚪 Выйти из админ-панели</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Создание опроса -->
+        <div id="createPage" class="page">
+            <div class="page-header">
+                <h2>➕ Создать голосование</h2>
+            </div>
+            <div class="card">
+                <div class="form-group">
+                    <label>Название опроса</label>
+                    <input type="text" id="pollTitle" placeholder="Например: Какой фильм лучший?">
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="pollDesc" rows="3" placeholder="Опишите тему голосования"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Варианты ответов</label>
+                    <div id="optionsContainer">
+                        <div class="option-row">
+                            <input type="text" placeholder="Вариант 1" class="option-text">
+                            <button class="btn-outline" onclick="removeOption(this)">✖</button>
+                        </div>
+                        <div class="option-row">
+                            <input type="text" placeholder="Вариант 2" class="option-text">
+                            <button class="btn-outline" onclick="removeOption(this)">✖</button>
+                        </div>
+                    </div>
+                    <button class="btn-secondary" onclick="addOption()" style="margin-top:12px;">+ Добавить вариант</button>
+                </div>
+                <button class="btn-primary" onclick="createPoll()" style="width:100%; padding:14px;">✅ Создать опрос</button>
+            </div>
+        </div>
+
+        <!-- Список опросов -->
+        <div id="listPage" class="page active">
+            <div class="page-header">
+                <h2>📋 Активные голосования</h2>
+            </div>
+            <div id="pollsList" class="polls-grid"></div>
+        </div>
+
+        <!-- Профиль -->
+        <div id="profilePage" class="page">
+            <div class="card">
+                <div class="profile-header">
+                    <div class="avatar">👤</div>
+                    <h2 id="profileName">Гость</h2>
+                    <div class="user-email" id="profileEmail"></div>
+                    <p style="color:#6b7280; margin-top:8px;">ID: #<span id="userId"></span> • Регистрация: <span id="regDate"></span></p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalVotes">0</div>
+                        <div style="color:#6b7280; font-size:13px;">Голосов отдано</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="participationRate">0%</div>
+                        <div style="color:#6b7280; font-size:13px;">Активность</div>
+                    </div>
+                </div>
+                <div class="flex-buttons">
+                    <button class="btn-primary" onclick="editProfile()">✏️ Редактировать</button>
+                    <button class="btn-danger" onclick="logout()">🚪 Выйти</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Настройки -->
+        <div id="settingsPage" class="page">
+            <div class="page-header">
+                <h2>⚙️ Настройки</h2>
+            </div>
+            <div class="card">
+                <div class="setting-row">
+                    <span>🌙 Тёмная тема</span>
+                    <input type="checkbox" id="darkMode" style="width:auto;">
+                </div>
+                <div class="setting-row">
+                    <span>🔔 Уведомления</span>
+                    <input type="checkbox" id="notifications" checked style="width:auto;">
+                </div>
+                <button class="btn-primary" onclick="saveSettings()" style="width:100%; margin-top:24px;">💾 Сохранить</button>
+            </div>
+        </div>
+
+        <!-- Поддержка -->
+        <div id="supportPage" class="page">
+            <div class="page-header">
+                <h2>❓ Поддержка</h2>
+            </div>
+            <div class="card">
+                <div class="email-card">
+                    <p style="margin-bottom:12px;">📧 Свяжитесь с нами:</p>
+                    <a href="mailto:cupep06@gmail.com" class="email-link">cupep06@gmail.com</a>
+                </div>
+                <div style="margin-top:24px; padding-top:24px; border-top:1px solid #f0f0f0;">
+                    <h3 style="margin-bottom:20px;">📖 FAQ</h3>
+                    <p><strong>❓ Как создать голосование?</strong> — Меню → Создать голосование</p>
+                    <p><strong>❓ Как удалить голосование?</strong> — На карточке нажмите "Удалить"</p>
+                    <p><strong>❓ Нужна регистрация?</strong> — Да, для голосования нужен аккаунт</p>
+                    <p><strong>❓ Данные администратора?</strong> — Логин: admin, Пароль: admin123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        // Принудительно создаём администратора при загрузке
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        
+        // Проверяем, есть ли админ
+        const adminExists = users.find(u => u.username === 'admin');
+        
+        if (!adminExists) {
+            users = [{
+                id: 1,
+                username: 'admin',
+                email: 'admin@voicehub.com',
+                password: 'admin123',
+                regDate: new Date().toLocaleDateString(),
+                votedPolls: [],
+                isAdmin: true
+            }];
+        } else {
+            // Обновляем существующего админа, чтобы точно был isAdmin
+            const admin = users.find(u => u.username === 'admin');
+            if (admin) {
+                admin.isAdmin = true;
+                admin.password = 'admin123';
+            }
+        }
+        
+        let polls = JSON.parse(localStorage.getItem('polls')) || [
+            {
+                id: 1,
+                title: "Лучший язык программирования 2024",
+                description: "Какой язык вы считаете самым удобным?",
+                options: [
+                    { id: 1, text: "C#", votes: 15 },
+                    { id: 2, text: "Python", votes: 12 },
+                    { id: 3, text: "JavaScript", votes: 8 }
+                ],
+                votedUsers: [],
+                authorId: 1
+            },
+            {
+                id: 2,
+                title: "Какой браузер лучше?",
+                description: "Ваш основной браузер",
+                options: [
+                    { id: 1, text: "Chrome", votes: 25 },
+                    { id: 2, text: "Firefox", votes: 10 },
+                    { id: 3, text: "Edge", votes: 5 }
+                ],
+                votedUsers: [],
+                authorId: 1
+            }
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let currentAdmin = JSON.parse(localStorage.getItem('currentAdmin')) || null;
+        
+        let nextPollId = 3;
+        let nextOptionId = 10;
+        let nextUserId = users.length + 1;
+
+        function saveData() {
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('polls', JSON.stringify(polls));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('currentAdmin', JSON.stringify(currentAdmin));
+        }
+
+        // ========== АДМИНИСТРАТОР ==========
+        function showAdminLogin() {
+            // Очищаем поля
+            document.getElementById('adminUsername').value = 'admin';
+            document.getElementById('adminPassword').value = 'admin123';
+            showPage('adminLogin');
+        }
+
+        function adminLogin() {
+            const username = document.getElementById('adminUsername').value.trim();
+            const password = document.getElementById('adminPassword').value.trim();
+            
+            // Ищем администратора
+            const admin = users.find(u => u.username === username && u.password === password && u.isAdmin === true);
+            
+            if (admin) {
+                currentAdmin = admin;
+                currentUser = null;
+                saveData();
+                showToast('Добро пожаловать в админ-панель, ' + admin.username + '!', 'success');
+                updateAdminPanel();
+                showPage('adminPanel');
+                renderPolls();
+            } else {
+                showToast('Неверный логин или пароль администратора', 'error');
+            }
+        }
+
+        function adminLogout() {
+            currentAdmin = null;
+            saveData();
+            updateUIForAuth();
+            showToast('Вы вышли из админ-панели', 'success');
+            showPage('list');
+            renderPolls();
+        }
+
+        function updateAdminPanel() {
+            if (!currentAdmin) return;
+            
+            document.getElementById('adminTotalUsers').innerHTML = users.length;
+            document.getElementById('adminTotalPolls').innerHTML = polls.length;
+            
+            let totalVotes = 0;
+            polls.forEach(poll => {
+                poll.options.forEach(opt => {
+                    totalVotes += opt.votes;
+                });
+            });
+            document.getElementById('adminTotalVotes').innerHTML = totalVotes;
+            
+            const usersListDiv = document.getElementById('usersList');
+            usersListDiv.innerHTML = '<h4 style="margin-bottom:15px;">Список пользователей:</h4>';
+            
+            users.forEach(user => {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'user-item';
+                userDiv.innerHTML = `
+                    <div>
+                        <strong>${escapeHtml(user.username)}</strong> ${user.isAdmin ? '<span class="admin-badge">ADMIN</span>' : ''}
+                        <div style="font-size:12px; color:#6b7280;">${user.email || 'нет email'} | Голосов: ${user.votedPolls?.length || 0}</div>
+                    </div>
+                    ${!user.isAdmin ? `<button class="btn-danger btn-small" onclick="deleteUser(${user.id})">Удалить</button>` : ''}
+                `;
+                usersListDiv.appendChild(userDiv);
+            });
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Удалить этого пользователя? Все его голоса будут потеряны.')) {
+                const user = users.find(u => u.id === userId);
+                if (user && !user.isAdmin) {
+                    users = users.filter(u => u.id !== userId);
+                    polls.forEach(poll => {
+                        poll.votedUsers = poll.votedUsers.filter(v => v !== userId);
+                    });
+                    saveData();
+                    updateAdminPanel();
+                    showToast('Пользователь удалён', 'success');
+                }
+            }
+        }
+
+        // ========== АВТОРИЗАЦИЯ ==========
+        function showLoginForm() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('authTitle').innerText = '🔐 Вход в аккаунт';
+            showPage('login');
+        }
+
+        function showRegisterForm() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('authTitle').innerText = '📝 Регистрация';
+            showPage('login');
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            // Ищем обычного пользователя (не админа)
+            const user = users.find(u => u.username === username && u.password === password && !u.isAdmin);
+            
+            if (user) {
+                currentUser = { ...user, votedPolls: user.votedPolls || [] };
+                currentAdmin = null;
+                saveData();
+                updateUIForAuth();
+                showToast('Добро пожаловать, ' + user.username + '!', 'success');
+                showPage('list');
+                renderPolls();
+                updateProfileStats();
+            } else {
+                showToast('Неверный логин или пароль', 'error');
+            }
+        }
+
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            
+            if (!username || !email || !password) {
+                showToast('Заполните все поля', 'error');
+                return;
+            }
+            
+            if (users.find(u => u.username === username)) {
+                showToast('Логин уже занят', 'error');
+                return;
+            }
+            
+            const newUser = {
+                id: nextUserId++,
+                username: username,
+                email: email,
+                password: password,
+                regDate: new Date().toLocaleDateString(),
+                votedPolls: [],
+                isAdmin: false
+            };
+            
+            users.push(newUser);
+            currentUser = { ...newUser, votedPolls: [] };
+            currentAdmin = null;
+            saveData();
+            updateUIForAuth();
+            showToast('Регистрация успешна!', 'success');
+            showPage('list');
+            renderPolls();
+            updateProfileStats();
+        }
+
+        function logout() {
+            currentUser = null;
+            saveData();
+            updateUIForAuth();
+            showToast('Вы вышли из аккаунта', 'success');
+            showPage('list');
+            renderPolls();
+        }
+
+        function updateUIForAuth() {
+            const authBtn = document.getElementById('authNavBtn');
+            if (currentAdmin) {
+                authBtn.innerHTML = `👑 ${currentAdmin.username} <span class="admin-badge">ADMIN</span>`;
+                authBtn.onclick = () => showPage('adminPanel');
+            } else if (currentUser) {
+                authBtn.innerHTML = `👤 ${currentUser.username}`;
+                authBtn.onclick = () => showPage('profile');
+            } else {
+                authBtn.innerHTML = '🔐 Войти';
+                authBtn.onclick = () => showPage('login');
+            }
+            updateProfileStats();
+        }
+
+        // ========== ОПРОСЫ ==========
+        function addOption() {
+            const container = document.getElementById('optionsContainer');
+            const div = document.createElement('div');
+            div.className = 'option-row';
+            div.innerHTML = `
+                <input type="text" placeholder="Новый вариант" class="option-text">
+                <button class="btn-outline" onclick="removeOption(this)">✖</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeOption(btn) {
+            const container = document.getElementById('optionsContainer');
+            if (container.children.length > 2) {
+                btn.parentElement.remove();
+            } else {
+                showToast('Должно быть минимум 2 варианта', 'error');
+            }
+        }
+
+        function createPoll() {
+            if (!currentUser && !currentAdmin) {
+                showToast('Сначала войдите в аккаунт', 'error');
+                showPage('login');
+                return;
+            }
+            
+            const title = document.getElementById('pollTitle').value.trim();
+            const description = document.getElementById('pollDesc').value.trim();
+            const optionInputs = document.querySelectorAll('.option-text');
+            const options = [];
+
+            if (!title) { showToast('Введите название опроса', 'error'); return; }
+
+            optionInputs.forEach((input) => {
+                const text = input.value.trim();
+                if (text) options.push({ id: nextOptionId++, text: text, votes: 0 });
+            });
+
+            if (options.length < 2) { showToast('Добавьте минимум 2 варианта', 'error'); return; }
+
+            polls.push({
+                id: nextPollId++,
+                title: title,
+                description: description,
+                options: options,
+                votedUsers: [],
+                authorId: currentAdmin ? currentAdmin.id : currentUser.id
+            });
+
+            document.getElementById('pollTitle').value = '';
+            document.getElementById('pollDesc').value = '';
+            document.getElementById('optionsContainer').innerHTML = `
+                <div class="option-row"><input type="text" placeholder="Вариант 1" class="option-text"><button class="btn-outline" onclick="removeOption(this)">✖</button></div>
+                <div class="option-row"><input type="text" placeholder="Вариант 2" class="option-text"><button class="btn-outline" onclick="removeOption(this)">✖</button></div>
+            `;
+
+            saveData();
+            showToast('Опрос создан!', 'success');
+            renderPolls();
+            if (currentAdmin) updateAdminPanel();
+        }
+
+        function deletePoll(pollId) {
+            const poll = polls.find(p => p.id === pollId);
+            const canDelete = currentAdmin || (currentUser && poll.authorId === currentUser.id);
+            
+            if (!canDelete) {
+                showToast('У вас нет прав на удаление этого опроса', 'error');
+                return;
+            }
+            
+            if (confirm('Удалить опрос?')) {
+                polls = polls.filter(p => p.id !== pollId);
+                saveData();
+                renderPolls();
+                showToast('Опрос удалён', 'success');
+                if (currentAdmin) updateAdminPanel();
+            }
+        }
+
+        function vote(pollId, optionId) {
+            if (!currentUser && !currentAdmin) {
+                showToast('Войдите в аккаунт чтобы голосовать', 'error');
+                showPage('login');
+                return;
+            }
+            
+            const userId = currentAdmin ? currentAdmin.id : currentUser.id;
+            const poll = polls.find(p => p.id === pollId);
+            if (!poll) return;
+
+            const votedPolls = currentAdmin ? currentAdmin.votedPolls : currentUser.votedPolls;
+            if (votedPolls && votedPolls.includes(pollId)) {
+                showToast('Вы уже голосовали', 'error');
+                return;
+            }
+
+            const option = poll.options.find(o => o.id === optionId);
+            if (!option) return;
+            
+            option.votes++;
+            
+            if (votedPolls) {
+                votedPolls.push(pollId);
+            } else if (currentAdmin) {
+                currentAdmin.votedPolls = [pollId];
+            } else {
+                currentUser.votedPolls = [pollId];
+            }
+            
+            const userInDb = users.find(u => u.id === userId);
+            if (userInDb) {
+                if (!userInDb.votedPolls) userInDb.votedPolls = [];
+                userInDb.votedPolls.push(pollId);
+            }
+            
+            saveData();
+            showToast('Голос принят!', 'success');
+            renderPolls();
+            updateProfileStats();
+            if (currentAdmin) updateAdminPanel();
+        }
+
+        function showResults(pollId) {
+            const poll = polls.find(p => p.id === pollId);
+            if (!poll) return;
+            
+            const total = poll.options.reduce((sum, o) => sum + o.votes, 0);
+            
+            let html = '<div class="results-container"><h4 style="margin-bottom:16px;">📊 Результаты</h4>';
+            poll.options.forEach(opt => {
+                const percent = total === 0 ? 0 : (opt.votes * 100 / total).toFixed(1);
+                html += `
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span>${escapeHtml(opt.text)}</span>
+                            <span>${opt.votes} гол. (${percent}%)</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: ${percent}%"></div></div>
+                    </div>
+                `;
+            });
+            html += `<p style="margin-top:16px; color:#6b7280;">Всего: ${total} голосов</p></div>`;
+            
+            const resultsDiv = document.getElementById(`results_${pollId}`);
+            if (resultsDiv) {
+                resultsDiv.innerHTML = html;
+                resultsDiv.style.display = resultsDiv.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function renderPolls() {
+            const container = document.getElementById('pollsList');
+            if (!container) return;
+            
+            if (polls.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 Нет активных опросов</div>';
+                return;
+            }
+
+            const activeUser = currentAdmin || currentUser;
+            const hasVotedList = activeUser ? (activeUser.votedPolls || []) : [];
+
+            container.innerHTML = polls.map(poll => {
+                const hasVoted = hasVotedList.includes(poll.id);
+                const canDelete = currentAdmin || (currentUser && poll.authorId === currentUser.id);
+                
+                return `
+                    <div class="poll-card">
+                        <div class="poll-title">${escapeHtml(poll.title)}</div>
+                        <div class="poll-desc">${escapeHtml(poll.description || 'Нет описания')}</div>
+                        <div class="options-list">
+                            ${poll.options.map(opt => `
+                                <div class="option-item" onclick="${!hasVoted && activeUser ? `vote(${poll.id}, ${opt.id})` : ''}" style="${!hasVoted && activeUser ? 'cursor:pointer' : 'cursor:default; opacity:0.6'}">
+                                    <span>${escapeHtml(opt.text)}</span>
+                                    ${hasVoted ? `<span style="color:#9ca3af;">${opt.votes} гол.</span>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-primary" onclick="showResults(${poll.id})">📊 Результаты</button>
+                            ${canDelete ? `<button class="btn-danger" onclick="deletePoll(${poll.id})">🗑️ Удалить</button>` : ''}
+                        </div>
+                        <div id="results_${poll.id}" style="display:none"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateProfileStats() {
+            const activeUser = currentAdmin || currentUser;
+            if (activeUser) {
+                document.getElementById('profileName').innerHTML = activeUser.username + (currentAdmin ? ' <span class="admin-badge">ADMIN</span>' : '');
+                document.getElementById('profileEmail').innerHTML = activeUser.email || 'email не указан';
+                document.getElementById('userId').innerHTML = activeUser.id;
+                document.getElementById('regDate').innerHTML = activeUser.regDate || 'сегодня';
+                const totalVotes = activeUser.votedPolls?.length || 0;
+                document.getElementById('totalVotes').innerHTML = totalVotes;
+                const rate = polls.length === 0 ? 0 : Math.round((totalVotes / polls.length) * 100);
+                document.getElementById('participationRate').innerHTML = rate + '%';
+            }
+        }
+
+        function editProfile() {
+            const activeUser = currentAdmin || currentUser;
+            if (!activeUser) return;
+            const newName = prompt('Введите новое имя:', activeUser.username);
+            if (newName && newName.trim()) {
+                activeUser.username = newName.trim();
+                const userInDb = users.find(u => u.id === activeUser.id);
+                if (userInDb) userInDb.username = newName.trim();
+                saveData();
+                updateUIForAuth();
+                updateProfileStats();
+                if (currentAdmin) updateAdminPanel();
+                showToast('Профиль обновлён', 'success');
+            }
+        }
+
+        // ========== ОБЩИЕ ФУНКЦИИ ==========
+        const menuButton = document.getElementById('menuButton');
+        const dropdownContent = document.getElementById('dropdownContent');
+
+        function toggleDropdown(e) {
+            e.stopPropagation();
+            dropdownContent.classList.toggle('show');
+        }
+
+        function closeDropdown() {
+            dropdownContent.classList.remove('show');
+        }
+
+        if (menuButton) menuButton.addEventListener('click', toggleDropdown);
+        document.addEventListener('click', function(event) {
+            if (menuButton && !menuButton.contains(event.target) && !dropdownContent.contains(event.target)) {
+                closeDropdown();
+            }
+        });
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById(`${pageName}Page`);
+            if (page) page.classList.add('active');
+            if (pageName === 'list') renderPolls();
+            if (pageName === 'profile') updateProfileStats();
+            if (pageName === 'adminPanel' && currentAdmin) updateAdminPanel();
+            closeDropdown();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        function saveSettings() {
+            localStorage.setItem('darkMode', document.getElementById('darkMode').checked);
+            if (document.getElementById('darkMode').checked) {
+                document.body.style.background = '#1e1e2e';
+            } else {
+                document.body.style.background = '#f5f7fb';
+            }
+            showToast('Настройки сохранены', 'success');
+        }
+
+        function loadSettings() {
+            const dark = localStorage.getItem('darkMode') === 'true';
+            document.getElementById('darkMode').checked = dark;
+            if (dark) document.body.style.background = '#1e1e2e';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Первый запуск
+        saveData();
+        loadSettings();
+        updateUIForAuth();
+        renderPolls();
+        if (currentUser || currentAdmin) updateProfileStats();
+        else showPage('list');
+        
+        console.log('Доступные пользователи:', users);
+        console.log('Администратор: логин "admin", пароль "admin123"');
+    </script>
+</body>
+</html>
