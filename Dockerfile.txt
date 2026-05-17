@@ -1,0 +1,22 @@
+# Этап 1: Сборка приложения
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+# Копируем файл проекта и восстанавливаем зависимости
+COPY *.csproj .
+RUN dotnet restore
+
+# Копируем весь остальной код и собираем приложение
+COPY . .
+RUN dotnet publish -c Release -o /app/publish
+
+# Этап 2: Запуск приложения
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
+WORKDIR /app
+COPY --from=build /app/publish .
+
+# Указываем порт, который будет использовать Railway
+ENV ASPNETCORE_URLS=http://0.0.0.0:${PORT:-8080}
+
+# Точка входа в приложение
+ENTRYPOINT ["dotnet", "VoteApp.dll"]
